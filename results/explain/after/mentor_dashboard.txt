@@ -1,0 +1,32 @@
+-- statement 1
+SELECT skillledger.student.student_id, skillledger.student.name, skillledger.student.email, skillledger.student.password_hash, skillledger.student.major, skillledger.student.year, skillledger.student.department, skillledger.student.role, skillledger.student.mentor_id 
+FROM skillledger.student 
+WHERE skillledger.student.mentor_id = 78 ORDER BY skillledger.student.name, skillledger.student.student_id
+
+Sort  (cost=194.78..194.93 rows=61 width=266) (actual time=0.123..0.126 rows=64 loops=1)
+  Sort Key: name, student_id
+  Sort Method: quicksort  Memory: 44kB
+  Buffers: shared hit=66
+  ->  Bitmap Heap Scan on student  (cost=4.76..192.97 rows=61 width=266) (actual time=0.020..0.080 rows=64 loops=1)
+        Recheck Cond: (mentor_id = 78)
+        Heap Blocks: exact=64
+        Buffers: shared hit=66
+        ->  Bitmap Index Scan on ix_student_mentor_id  (cost=0.00..4.74 rows=61 width=0) (actual time=0.011..0.011 rows=64 loops=1)
+              Index Cond: (mentor_id = 78)
+              Buffers: shared hit=2
+Planning Time: 0.055 ms
+Execution Time: 0.141 ms
+
+-- statement 2
+SELECT count(*) AS count_1 
+FROM skillledger.verification 
+WHERE skillledger.verification.mentor_id = 78 AND skillledger.verification.status = 'Pending'
+
+Aggregate  (cost=4.63..4.64 rows=1 width=8) (actual time=0.018..0.018 rows=1 loops=1)
+  Buffers: shared hit=3
+  ->  Index Only Scan using ix_verification_mentor_status on verification  (cost=0.29..4.59 rows=15 width=0) (actual time=0.012..0.014 rows=8 loops=1)
+        Index Cond: ((mentor_id = 78) AND (status = 'Pending'::text))
+        Heap Fetches: 0
+        Buffers: shared hit=3
+Planning Time: 0.057 ms
+Execution Time: 0.040 ms

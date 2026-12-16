@@ -1,0 +1,26 @@
+-- statement 1
+SELECT skillledger.mentor.name, count(skillledger.verification.verification_id) AS total, sum(CASE WHEN (skillledger.verification.status = 'Approved') THEN 1 ELSE 0 END) AS approved 
+FROM skillledger.mentor JOIN skillledger.verification ON skillledger.verification.mentor_id = skillledger.mentor.mentor_id GROUP BY skillledger.mentor.mentor_id ORDER BY count(skillledger.verification.verification_id) DESC, skillledger.mentor.name
+
+Sort  (cost=3403.30..3404.05 rows=300 width=36) (actual time=41.919..41.936 rows=300 loops=1)
+  Sort Key: (count(verification.verification_id)) DESC, mentor.name
+  Sort Method: quicksort  Memory: 44kB
+  Buffers: shared hit=1115
+  ->  HashAggregate  (cost=3387.95..3390.95 rows=300 width=36) (actual time=41.782..41.828 rows=300 loops=1)
+        Group Key: mentor.mentor_id
+        Batches: 1  Memory Usage: 93kB
+        Buffers: shared hit=1115
+        ->  Hash Join  (cost=26.75..2387.95 rows=100000 width=32) (actual time=0.192..26.016 rows=100000 loops=1)
+              Hash Cond: (verification.mentor_id = mentor.mentor_id)
+              Buffers: shared hit=1115
+              ->  Seq Scan on verification  (cost=0.00..2095.00 rows=100000 width=16) (actual time=0.006..6.927 rows=100000 loops=1)
+                    Buffers: shared hit=1095
+              ->  Hash  (cost=23.00..23.00 rows=300 width=20) (actual time=0.178..0.179 rows=300 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=20
+                    ->  Seq Scan on mentor  (cost=0.00..23.00 rows=300 width=20) (actual time=0.004..0.114 rows=300 loops=1)
+                          Buffers: shared hit=20
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.247 ms
+Execution Time: 42.010 ms

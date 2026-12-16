@@ -1,0 +1,56 @@
+-- statement 1
+SELECT skillledger.post.post_id, skillledger.post.internship_id, skillledger.post.student_id, skillledger.post.content, skillledger.post.visibility, skillledger.post.created_at, (SELECT count(*) AS count_1 
+FROM skillledger."like" 
+WHERE skillledger."like".post_id = skillledger.post.post_id) AS like_count, (SELECT count(*) AS count_2 
+FROM skillledger.comment 
+WHERE skillledger.comment.post_id = skillledger.post.post_id) AS comment_count, student_1.student_id AS student_id_1, student_1.name, student_1.email, student_1.password_hash, student_1.major, student_1.year, student_1.department, student_1.role, student_1.mentor_id, internship_1.internship_id AS internship_id_1, internship_1.student_id AS student_id_2, internship_1.organization, internship_1.position, internship_1.start_date, internship_1.end_date, internship_1.description, internship_1.status, internship_1.verified 
+FROM skillledger.post LEFT OUTER JOIN skillledger.student AS student_1 ON student_1.student_id = skillledger.post.student_id LEFT OUTER JOIN skillledger.internship AS internship_1 ON internship_1.internship_id = skillledger.post.internship_id 
+WHERE skillledger.post.visibility = 'Public' ORDER BY skillledger.post.created_at DESC, skillledger.post.post_id DESC 
+ LIMIT 21 OFFSET 0
+
+Limit  (cost=9714.34..32847.05 rows=21 width=456) (actual time=85.680..124.153 rows=21 loops=1)
+  Buffers: shared hit=14473
+  ->  Result  (cost=9714.34..32966111.62 rows=29918 width=456) (actual time=85.678..124.135 rows=21 loops=1)
+        Buffers: shared hit=14473
+        ->  Sort  (cost=9714.34..9789.13 rows=29918 width=440) (actual time=83.493..83.507 rows=21 loops=1)
+              Sort Key: post.created_at DESC, post.post_id DESC
+              Sort Method: top-N heapsort  Memory: 41kB
+              Buffers: shared hit=4581
+              ->  Hash Left Join  (cost=3000.97..8907.70 rows=29918 width=440) (actual time=14.520..63.916 rows=29952 loops=1)
+                    Hash Cond: (post.student_id = student_1.student_id)
+                    Buffers: shared hit=4581
+                    ->  Hash Right Join  (cost=1766.97..7595.16 rows=29918 width=174) (actual time=9.323..46.072 rows=29952 loops=1)
+                          Hash Cond: (internship_1.internship_id = post.internship_id)
+                          Buffers: shared hit=3797
+                          ->  Seq Scan on internship internship_1  (cost=0.00..4029.00 rows=100000 width=83) (actual time=0.006..9.731 rows=100000 loops=1)
+                                Buffers: shared hit=3029
+                          ->  Hash  (cost=1393.00..1393.00 rows=29918 width=91) (actual time=9.291..9.292 rows=29952 loops=1)
+                                Buckets: 32768  Batches: 1  Memory Usage: 3967kB
+                                Buffers: shared hit=768
+                                ->  Seq Scan on post  (cost=0.00..1393.00 rows=29918 width=91) (actual time=0.006..6.093 rows=29952 loops=1)
+                                      Filter: ((visibility)::text = 'Public'::text)
+                                      Rows Removed by Filter: 20048
+                                      Buffers: shared hit=768
+                    ->  Hash  (cost=984.00..984.00 rows=20000 width=266) (actual time=5.161..5.162 rows=20000 loops=1)
+                          Buckets: 32768  Batches: 1  Memory Usage: 6215kB
+                          Buffers: shared hit=784
+                          ->  Seq Scan on student student_1  (cost=0.00..984.00 rows=20000 width=266) (actual time=0.002..1.878 rows=20000 loops=1)
+                                Buffers: shared hit=784
+        SubPlan 1
+          ->  Aggregate  (cost=8.52..8.53 rows=1 width=8) (actual time=0.009..0.009 rows=1 loops=21)
+                Buffers: shared hit=64
+                ->  Index Only Scan using like_pkey on "like"  (cost=0.42..8.51 rows=5 width=0) (actual time=0.006..0.007 rows=4 loops=21)
+                      Index Cond: (post_id = post.post_id)
+                      Heap Fetches: 0
+                      Buffers: shared hit=64
+        SubPlan 2
+          ->  Aggregate  (cost=1093.01..1093.02 rows=1 width=8) (actual time=1.921..1.921 rows=1 loops=21)
+                Buffers: shared hit=9828
+                ->  Seq Scan on comment  (cost=0.00..1093.00 rows=2 width=0) (actual time=1.346..1.918 rows=1 loops=21)
+                      Filter: (post_id = post.post_id)
+                      Rows Removed by Filter: 49999
+                      Buffers: shared hit=9828
+Planning:
+  Buffers: shared hit=16
+Planning Time: 0.266 ms
+Execution Time: 124.261 ms

@@ -1,0 +1,29 @@
+-- statement 1
+SELECT skillledger.skill.skill_name, count(skillledger.student_skill.student_id) AS count 
+FROM skillledger.skill JOIN skillledger.student_skill ON skillledger.student_skill.skill_id = skillledger.skill.skill_id GROUP BY skillledger.skill.skill_id, skillledger.skill.skill_name ORDER BY count(skillledger.student_skill.student_id) DESC, skillledger.skill.skill_name 
+ LIMIT 10
+
+Limit  (cost=1578.09..1578.11 rows=10 width=21) (actual time=24.196..24.200 rows=10 loops=1)
+  Buffers: shared hit=364
+  ->  Sort  (cost=1578.09..1578.15 rows=25 width=21) (actual time=24.195..24.198 rows=10 loops=1)
+        Sort Key: (count(student_skill.student_id)) DESC, skill.skill_name
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=364
+        ->  HashAggregate  (cost=1577.30..1577.55 rows=25 width=21) (actual time=24.180..24.185 rows=25 loops=1)
+              Group Key: skill.skill_id
+              Batches: 1  Memory Usage: 24kB
+              Buffers: shared hit=364
+              ->  Hash Join  (cost=1.56..1241.73 rows=67113 width=17) (actual time=0.021..15.074 rows=67113 loops=1)
+                    Hash Cond: (student_skill.skill_id = skill.skill_id)
+                    Buffers: shared hit=364
+                    ->  Seq Scan on student_skill  (cost=0.00..1034.13 rows=67113 width=8) (actual time=0.003..4.389 rows=67113 loops=1)
+                          Buffers: shared hit=363
+                    ->  Hash  (cost=1.25..1.25 rows=25 width=13) (actual time=0.011..0.012 rows=25 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on skill  (cost=0.00..1.25 rows=25 width=13) (actual time=0.002..0.004 rows=25 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.188 ms
+Execution Time: 24.231 ms

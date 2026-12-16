@@ -1,0 +1,54 @@
+-- statement 1
+SELECT skillledger.post.post_id, skillledger.post.internship_id, skillledger.post.student_id, skillledger.post.content, skillledger.post.visibility, skillledger.post.created_at, (SELECT count(*) AS count_1 
+FROM skillledger."like" 
+WHERE skillledger."like".post_id = skillledger.post.post_id) AS like_count, (SELECT count(*) AS count_2 
+FROM skillledger.comment 
+WHERE skillledger.comment.post_id = skillledger.post.post_id) AS comment_count, student_1.student_id AS student_id_1, student_1.name, student_1.email, student_1.password_hash, student_1.major, student_1.year, student_1.department, student_1.role, student_1.mentor_id, internship_1.internship_id AS internship_id_1, internship_1.student_id AS student_id_2, internship_1.organization, internship_1.position, internship_1.start_date, internship_1.end_date, internship_1.description, internship_1.status, internship_1.verified 
+FROM skillledger.post LEFT OUTER JOIN skillledger.student AS student_1 ON student_1.student_id = skillledger.post.student_id LEFT OUTER JOIN skillledger.internship AS internship_1 ON internship_1.internship_id = skillledger.post.internship_id 
+WHERE skillledger.post.visibility = 'Public' ORDER BY skillledger.post.created_at DESC, skillledger.post.post_id DESC 
+ LIMIT 21 OFFSET 980
+
+Limit  (cost=13766.21..14061.17 rows=21 width=456) (actual time=14.976..15.201 rows=21 loops=1)
+  Buffers: shared hit=13630
+  ->  Nested Loop Left Join  (cost=1.01..420162.40 rows=29913 width=456) (actual time=0.049..15.133 rows=1001 loops=1)
+        Buffers: shared hit=13630
+        ->  Nested Loop Left Join  (cost=0.59..11486.00 rows=29913 width=357) (actual time=0.023..4.707 rows=1001 loops=1)
+              Buffers: shared hit=4639
+              ->  Index Scan using ix_post_created_at on post  (cost=0.29..4723.29 rows=29913 width=91) (actual time=0.013..1.694 rows=1001 loops=1)
+                    Filter: ((visibility)::text = 'Public'::text)
+                    Rows Removed by Filter: 705
+                    Buffers: shared hit=1711
+              ->  Memoize  (cost=0.30..0.43 rows=1 width=266) (actual time=0.003..0.003 rows=1 loops=1001)
+                    Cache Key: post.student_id
+                    Cache Mode: logical
+                    Hits: 25  Misses: 976  Evictions: 0  Overflows: 0  Memory Usage: 356kB
+                    Buffers: shared hit=2928
+                    ->  Index Scan using student_pkey on student student_1  (cost=0.29..0.42 rows=1 width=266) (actual time=0.002..0.002 rows=1 loops=976)
+                          Index Cond: (student_id = post.student_id)
+                          Buffers: shared hit=2928
+        ->  Memoize  (cost=0.43..0.92 rows=1 width=83) (actual time=0.004..0.004 rows=1 loops=1001)
+              Cache Key: post.internship_id
+              Cache Mode: logical
+              Hits: 5  Misses: 996  Evictions: 0  Overflows: 0  Memory Usage: 183kB
+              Buffers: shared hit=3984
+              ->  Index Scan using internship_pkey on internship internship_1  (cost=0.42..0.91 rows=1 width=83) (actual time=0.003..0.003 rows=1 loops=996)
+                    Index Cond: (internship_id = post.internship_id)
+                    Buffers: shared hit=3984
+        SubPlan 1
+          ->  Aggregate  (cost=8.52..8.53 rows=1 width=8) (actual time=0.003..0.004 rows=1 loops=1001)
+                Buffers: shared hit=3004
+                ->  Index Only Scan using like_pkey on "like"  (cost=0.42..8.51 rows=5 width=0) (actual time=0.003..0.003 rows=4 loops=1001)
+                      Index Cond: (post_id = post.post_id)
+                      Heap Fetches: 0
+                      Buffers: shared hit=3004
+        SubPlan 2
+          ->  Aggregate  (cost=4.33..4.34 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=1001)
+                Buffers: shared hit=2003
+                ->  Index Only Scan using ix_comment_post_id on comment  (cost=0.29..4.32 rows=2 width=0) (actual time=0.002..0.002 rows=1 loops=1001)
+                      Index Cond: (post_id = post.post_id)
+                      Heap Fetches: 0
+                      Buffers: shared hit=2003
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.470 ms
+Execution Time: 15.325 ms

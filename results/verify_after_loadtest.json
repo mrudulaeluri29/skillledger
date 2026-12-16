@@ -1,0 +1,22 @@
+{
+  "python": {
+    "is_valid": true,
+    "entries_checked": 95890,
+    "head_chain_seq": 95890,
+    "head_hash": "7538ba8247fa8eb741fe8a6cd1d2994dd3581ab8f9a8ab334d52a2d73ef0d7d0",
+    "broken": [],
+    "broken_links": 0,
+    "first_broken": null,
+    "seconds": 0.9224
+  },
+  "sql": {
+    "is_valid": true,
+    "entries_checked": 95890,
+    "head_chain_seq": 95890,
+    "head_hash": "7538ba8247fa8eb741fe8a6cd1d2994dd3581ab8f9a8ab334d52a2d73ef0d7d0",
+    "broken": [],
+    "broken_links": 0,
+    "first_broken": null,
+    "seconds": 0.6687
+  }
+}

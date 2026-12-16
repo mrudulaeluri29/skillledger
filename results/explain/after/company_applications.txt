@@ -1,0 +1,42 @@
+-- statement 1
+SELECT skillledger.application.application_id, skillledger.application.posting_id, skillledger.application.student_id, skillledger.application.status, skillledger.application.applied_on, student_1.student_id AS student_id_1, student_1.name, student_1.email, student_1.password_hash, student_1.major, student_1.year, student_1.department, student_1.role, student_1.mentor_id, internship_posting_1.posting_id AS posting_id_1, internship_posting_1.company_id, internship_posting_1.title, internship_posting_1.description, internship_posting_1.location, internship_posting_1.duration, internship_posting_1.application_deadline, internship_posting_1.is_active 
+FROM skillledger.application JOIN skillledger.internship_posting ON skillledger.internship_posting.posting_id = skillledger.application.posting_id LEFT OUTER JOIN skillledger.student AS student_1 ON student_1.student_id = skillledger.application.student_id LEFT OUTER JOIN skillledger.internship_posting AS internship_posting_1 ON internship_posting_1.posting_id = skillledger.application.posting_id 
+WHERE skillledger.internship_posting.company_id = 388 ORDER BY skillledger.application.applied_on DESC, skillledger.application.application_id DESC 
+ LIMIT 51 OFFSET 0
+
+Limit  (cost=472.39..472.52 rows=51 width=461) (actual time=1.331..1.341 rows=51 loops=1)
+  Buffers: shared hit=1034
+  ->  Sort  (cost=472.39..472.64 rows=100 width=461) (actual time=1.330..1.335 rows=51 loops=1)
+        Sort Key: application.applied_on DESC, application.application_id DESC
+        Sort Method: top-N heapsort  Memory: 72kB
+        Buffers: shared hit=1034
+        ->  Nested Loop Left Join  (cost=9.30..469.07 rows=100 width=461) (actual time=0.038..1.166 rows=142 loops=1)
+              Buffers: shared hit=1034
+              ->  Nested Loop Left Join  (cost=9.02..437.92 rows=100 width=295) (actual time=0.034..0.912 rows=142 loops=1)
+                    Buffers: shared hit=608
+                    ->  Nested Loop  (cost=8.73..400.69 rows=100 width=29) (actual time=0.026..0.383 rows=142 loops=1)
+                          Buffers: shared hit=182
+                          ->  Bitmap Heap Scan on internship_posting  (cost=4.36..36.10 rows=10 width=4) (actual time=0.014..0.032 rows=14 loops=1)
+                                Recheck Cond: (company_id = 388)
+                                Heap Blocks: exact=12
+                                Buffers: shared hit=14
+                                ->  Bitmap Index Scan on ix_internship_posting_company_id  (cost=0.00..4.36 rows=10 width=0) (actual time=0.008..0.008 rows=14 loops=1)
+                                      Index Cond: (company_id = 388)
+                                      Buffers: shared hit=2
+                          ->  Bitmap Heap Scan on application  (cost=4.37..36.36 rows=10 width=29) (actual time=0.009..0.022 rows=10 loops=14)
+                                Recheck Cond: (posting_id = internship_posting.posting_id)
+                                Heap Blocks: exact=140
+                                Buffers: shared hit=168
+                                ->  Bitmap Index Scan on uq_app_unique  (cost=0.00..4.37 rows=10 width=0) (actual time=0.006..0.006 rows=10 loops=14)
+                                      Index Cond: (posting_id = internship_posting.posting_id)
+                                      Buffers: shared hit=28
+                    ->  Index Scan using student_pkey on student student_1  (cost=0.29..0.37 rows=1 width=266) (actual time=0.003..0.003 rows=1 loops=142)
+                          Index Cond: (student_id = application.student_id)
+                          Buffers: shared hit=426
+              ->  Index Scan using internship_posting_pkey on internship_posting internship_posting_1  (cost=0.28..0.31 rows=1 width=166) (actual time=0.001..0.001 rows=1 loops=142)
+                    Index Cond: (posting_id = application.posting_id)
+                    Buffers: shared hit=426
+Planning:
+  Buffers: shared hit=36
+Planning Time: 0.619 ms
+Execution Time: 1.385 ms

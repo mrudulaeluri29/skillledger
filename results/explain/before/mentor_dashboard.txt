@@ -1,0 +1,29 @@
+-- statement 1
+SELECT skillledger.student.student_id, skillledger.student.name, skillledger.student.email, skillledger.student.password_hash, skillledger.student.major, skillledger.student.year, skillledger.student.department, skillledger.student.role, skillledger.student.mentor_id 
+FROM skillledger.student 
+WHERE skillledger.student.mentor_id = 78 ORDER BY skillledger.student.name, skillledger.student.student_id
+
+Sort  (cost=1035.81..1035.96 rows=61 width=266) (actual time=3.231..3.236 rows=64 loops=1)
+  Sort Key: name, student_id
+  Sort Method: quicksort  Memory: 44kB
+  Buffers: shared hit=784
+  ->  Seq Scan on student  (cost=0.00..1034.00 rows=61 width=266) (actual time=0.009..3.180 rows=64 loops=1)
+        Filter: (mentor_id = 78)
+        Rows Removed by Filter: 19936
+        Buffers: shared hit=784
+Planning Time: 0.059 ms
+Execution Time: 3.253 ms
+
+-- statement 2
+SELECT count(*) AS count_1 
+FROM skillledger.verification 
+WHERE skillledger.verification.mentor_id = 78 AND skillledger.verification.status = 'Pending'
+
+Aggregate  (cost=2595.04..2595.05 rows=1 width=8) (actual time=6.605..6.606 rows=1 loops=1)
+  Buffers: shared hit=1095
+  ->  Seq Scan on verification  (cost=0.00..2595.00 rows=15 width=0) (actual time=0.596..6.600 rows=8 loops=1)
+        Filter: ((mentor_id = 78) AND ((status)::text = 'Pending'::text))
+        Rows Removed by Filter: 99992
+        Buffers: shared hit=1095
+Planning Time: 0.049 ms
+Execution Time: 6.621 ms

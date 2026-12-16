@@ -1,0 +1,47 @@
+{
+  "requested": {
+    "students": 20000,
+    "mentors": 300,
+    "companies": 500,
+    "internships": 100000,
+    "postings": 5000,
+    "applications": 50000,
+    "posts": 50000,
+    "likes": 200000
+  },
+  "row_counts": {
+    "student": 20000,
+    "mentor": 300,
+    "company": 500,
+    "skill": 25,
+    "student_skill": 67113,
+    "internship": 100000,
+    "verification": 100000,
+    "verification_ledger": 95065,
+    "internship_posting": 5000,
+    "application": 50000,
+    "post": 50000,
+    "like": 200000,
+    "comment": 50000
+  },
+  "verification_status": {
+    "Approved": 75893,
+    "Pending": 4935,
+    "Rejected": 19172
+  },
+  "timings_seconds": {
+    "reset schema": 0.1,
+    "people": 0.26,
+    "skills": 0.77,
+    "companies and postings": 0.08,
+    "applications": 0.9,
+    "internships": 1.27,
+    "verifications (pending)": 3.82,
+    "decisions + ledger": 9.09,
+    "posts": 1.53,
+    "likes and comments": 3.96,
+    "analyze": 0.51
+  },
+  "total_seconds": 22.49,
+  "seed": 42
+}

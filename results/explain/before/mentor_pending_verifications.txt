@@ -1,0 +1,30 @@
+-- statement 1
+SELECT skillledger.verification.verification_id, skillledger.verification.internship_id, skillledger.verification.mentor_id, skillledger.verification.status, skillledger.verification.rating, skillledger.verification.comments, skillledger.verification.verified_on, internship_1.internship_id AS internship_id_1, internship_1.student_id, internship_1.organization, internship_1.position, internship_1.start_date, internship_1.end_date, internship_1.description, internship_1.status AS status_1, internship_1.verified, student_1.student_id AS student_id_1, student_1.name, student_1.email, student_1.password_hash, student_1.major, student_1.year, student_1.department, student_1.role, student_1.mentor_id AS mentor_id_1 
+FROM skillledger.verification LEFT OUTER JOIN skillledger.internship AS internship_1 ON internship_1.internship_id = skillledger.verification.internship_id LEFT OUTER JOIN skillledger.student AS student_1 ON student_1.student_id = internship_1.student_id 
+WHERE skillledger.verification.mentor_id = 166 AND skillledger.verification.status = 'Pending' ORDER BY CASE WHEN (skillledger.verification.status = 'Pending') THEN 0 ELSE 1 END, skillledger.verification.verification_id DESC 
+ LIMIT 21 OFFSET 0
+
+Limit  (cost=2726.94..2726.97 rows=15 width=405) (actual time=7.965..7.974 rows=18 loops=1)
+  Buffers: shared hit=1221
+  ->  Sort  (cost=2726.94..2726.97 rows=15 width=405) (actual time=7.964..7.967 rows=18 loops=1)
+        Sort Key: (CASE WHEN ((verification.status)::text = 'Pending'::text) THEN 0 ELSE 1 END), verification.verification_id DESC
+        Sort Method: quicksort  Memory: 34kB
+        Buffers: shared hit=1221
+        ->  Nested Loop Left Join  (cost=0.70..2726.64 rows=15 width=405) (actual time=0.246..7.924 rows=18 loops=1)
+              Buffers: shared hit=1221
+              ->  Nested Loop Left Join  (cost=0.42..2721.53 rows=15 width=135) (actual time=0.237..7.849 rows=18 loops=1)
+                    Buffers: shared hit=1167
+                    ->  Seq Scan on verification  (cost=0.00..2595.00 rows=15 width=52) (actual time=0.229..7.759 rows=18 loops=1)
+                          Filter: ((mentor_id = 166) AND ((status)::text = 'Pending'::text))
+                          Rows Removed by Filter: 99982
+                          Buffers: shared hit=1095
+                    ->  Index Scan using internship_pkey on internship internship_1  (cost=0.42..8.44 rows=1 width=83) (actual time=0.004..0.004 rows=1 loops=18)
+                          Index Cond: (internship_id = verification.internship_id)
+                          Buffers: shared hit=72
+              ->  Index Scan using student_pkey on student student_1  (cost=0.29..0.34 rows=1 width=266) (actual time=0.003..0.003 rows=1 loops=18)
+                    Index Cond: (student_id = internship_1.student_id)
+                    Buffers: shared hit=54
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.358 ms
+Execution Time: 8.014 ms

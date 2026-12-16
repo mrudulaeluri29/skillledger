@@ -1,0 +1,59 @@
+-- statement 1
+SELECT (SELECT count(*) AS count_1 
+FROM skillledger.student) AS total_students, (SELECT count(*) AS count_2 
+FROM skillledger.mentor) AS total_mentors, (SELECT count(*) AS count_3 
+FROM skillledger.company) AS total_companies, (SELECT count(*) AS count_4 
+FROM skillledger.internship) AS total_internships, (SELECT count(*) AS count_5 
+FROM skillledger.internship 
+WHERE skillledger.internship.verified IS true) AS verified_internships, (SELECT count(*) AS count_6 
+FROM skillledger.verification 
+WHERE skillledger.verification.status = 'Pending') AS pending_verifications, (SELECT count(*) AS count_7 
+FROM skillledger.company 
+WHERE skillledger.company.verified_status = 'Pending') AS pending_companies
+
+Result  (cost=11540.37..11540.38 rows=1 width=56) (actual time=39.682..39.688 rows=1 loops=1)
+  Buffers: shared hit=7270
+  InitPlan 1 (returns $0)
+    ->  Aggregate  (cost=609.30..609.31 rows=1 width=8) (actual time=2.805..2.806 rows=1 loops=1)
+          Buffers: shared hit=57
+          ->  Index Only Scan using student_pkey on student  (cost=0.29..559.30 rows=20000 width=0) (actual time=0.017..1.669 rows=20000 loops=1)
+                Heap Fetches: 0
+                Buffers: shared hit=57
+  InitPlan 2 (returns $1)
+    ->  Aggregate  (cost=23.75..23.76 rows=1 width=8) (actual time=0.054..0.055 rows=1 loops=1)
+          Buffers: shared hit=20
+          ->  Seq Scan on mentor  (cost=0.00..23.00 rows=300 width=0) (actual time=0.006..0.039 rows=300 loops=1)
+                Buffers: shared hit=20
+  InitPlan 3 (returns $2)
+    ->  Aggregate  (cost=26.25..26.26 rows=1 width=8) (actual time=0.072..0.073 rows=1 loops=1)
+          Buffers: shared hit=20
+          ->  Seq Scan on company  (cost=0.00..25.00 rows=500 width=0) (actual time=0.003..0.050 rows=500 loops=1)
+                Buffers: shared hit=20
+  InitPlan 4 (returns $3)
+    ->  Aggregate  (cost=4279.00..4279.01 rows=1 width=8) (actual time=13.506..13.507 rows=1 loops=1)
+          Buffers: shared hit=3029
+          ->  Seq Scan on internship  (cost=0.00..4029.00 rows=100000 width=0) (actual time=0.003..8.421 rows=100000 loops=1)
+                Buffers: shared hit=3029
+  InitPlan 5 (returns $4)
+    ->  Aggregate  (cost=4218.64..4218.65 rows=1 width=8) (actual time=15.636..15.637 rows=1 loops=1)
+          Buffers: shared hit=3029
+          ->  Seq Scan on internship internship_1  (cost=0.00..4029.00 rows=75857 width=0) (actual time=0.008..11.403 rows=75893 loops=1)
+                Filter: (verified IS TRUE)
+                Rows Removed by Filter: 24107
+                Buffers: shared hit=3029
+  InitPlan 6 (returns $5)
+    ->  Aggregate  (cost=2357.04..2357.05 rows=1 width=8) (actual time=7.519..7.519 rows=1 loops=1)
+          Buffers: shared hit=1095
+          ->  Seq Scan on verification  (cost=0.00..2345.00 rows=4817 width=0) (actual time=0.010..7.212 rows=4935 loops=1)
+                Filter: ((status)::text = 'Pending'::text)
+                Rows Removed by Filter: 95065
+                Buffers: shared hit=1095
+  InitPlan 7 (returns $6)
+    ->  Aggregate  (cost=26.32..26.33 rows=1 width=8) (actual time=0.077..0.077 rows=1 loops=1)
+          Buffers: shared hit=20
+          ->  Seq Scan on company company_1  (cost=0.00..26.25 rows=27 width=0) (actual time=0.009..0.073 rows=27 loops=1)
+                Filter: ((verified_status)::text = 'Pending'::text)
+                Rows Removed by Filter: 473
+                Buffers: shared hit=20
+Planning Time: 0.173 ms
+Execution Time: 39.736 ms

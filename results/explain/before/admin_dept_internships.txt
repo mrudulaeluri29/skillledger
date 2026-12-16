@@ -1,0 +1,26 @@
+-- statement 1
+SELECT skillledger.student.department, count(skillledger.internship.internship_id) AS count 
+FROM skillledger.student JOIN skillledger.internship ON skillledger.internship.student_id = skillledger.student.student_id GROUP BY skillledger.student.department ORDER BY skillledger.student.department
+
+Sort  (cost=6025.66..6025.68 rows=5 width=24) (actual time=50.293..50.296 rows=5 loops=1)
+  Sort Key: student.department
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3813
+  ->  HashAggregate  (cost=6025.56..6025.61 rows=5 width=24) (actual time=50.279..50.282 rows=5 loops=1)
+        Group Key: student.department
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=3813
+        ->  Hash Join  (cost=1234.00..5525.56 rows=100000 width=20) (actual time=7.082..36.598 rows=100000 loops=1)
+              Hash Cond: (internship.student_id = student.student_id)
+              Buffers: shared hit=3813
+              ->  Seq Scan on internship  (cost=0.00..4029.00 rows=100000 width=8) (actual time=0.005..8.826 rows=100000 loops=1)
+                    Buffers: shared hit=3029
+              ->  Hash  (cost=984.00..984.00 rows=20000 width=20) (actual time=7.047..7.048 rows=20000 loops=1)
+                    Buckets: 32768  Batches: 1  Memory Usage: 1318kB
+                    Buffers: shared hit=784
+                    ->  Seq Scan on student  (cost=0.00..984.00 rows=20000 width=20) (actual time=0.003..3.121 rows=20000 loops=1)
+                          Buffers: shared hit=784
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.160 ms
+Execution Time: 50.332 ms
