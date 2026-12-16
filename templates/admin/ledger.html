@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Verification Ledger{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-link-45deg"></i> Verification Ledger</h2>
+
+{% if report.is_valid %}
+<div class="alert alert-success" id="chain-status" data-valid="true">
+    <h5 class="alert-heading"><i class="bi bi-shield-check"></i> Chain valid</h5>
+    <p class="mb-1">All {{ report.entries_checked }} entries were recomputed and every link matches.</p>
+    {% if report.head_hash %}
+    <p class="mb-0 small">Head: chain_seq {{ report.head_chain_seq }}, hash <code>{{ report.head_hash }}</code></p>
+    {% endif %}
+</div>
+{% else %}
+<div class="alert alert-danger" id="chain-status" data-valid="false">
+    <h5 class="alert-heading"><i class="bi bi-exclamation-octagon"></i> Chain broken</h5>
+    <p class="mb-1">{{ report.broken_links }} of {{ report.entries_checked }} entries fail verification.</p>
+    {% set first = report.first_broken %}
+    <p class="mb-0">First broken link: ledger_id {{ first.ledger_id }}, chain_seq {{ first.chain_seq }}: {{ first.reason }}</p>
+</div>
+{% endif %}
+
+<h4 class="mt-4">Most recent entries</h4>
+<div class="table-responsive">
+    <table class="table table-sm">
+        <thead>
+            <tr><th>Seq</th><th>Internship</th><th>Mentor</th><th>Action</th><th>Timestamp (UTC)</th><th>Hash</th><th>Previous</th></tr>
+        </thead>
+        <tbody>
+        {% for e in recent %}
+            <tr>
+                <td>{{ e.chain_seq }}</td>
+                <td>{{ e.internship_id }}</td>
+                <td>{{ e.mentor_id }}</td>
+                <td>{{ e.action }}</td>
+                <td>{{ e.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td><code>{{ e.hash_value[:12] }}</code></td>
+                <td><code>{{ (e.previous_hash or '')[:12] }}</code></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-muted">No ledger entries yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

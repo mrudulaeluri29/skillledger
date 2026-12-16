@@ -171,3 +171,17 @@ def add_skill():
         flash(f'Error adding skill: {str(e)}', 'danger')
     
     return redirect(url_for('admin.skills'))
+
+@admin_bp.route('/ledger')
+@login_required
+@admin_required
+def ledger():
+    """Show whether the verification ledger hash chain is intact."""
+    from ledger import verify_chain_sql
+    from models import VerificationLedger
+
+    report = verify_chain_sql(db.session.connection())
+    recent = (VerificationLedger.query
+              .order_by(VerificationLedger.chain_seq.desc())
+              .limit(20).all())
+    return render_template('admin/ledger.html', report=report, recent=recent)

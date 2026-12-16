@@ -1,10 +1,11 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash
-from flask_login import login_required, current_user
-from models import Mentor, Student, Verification, Internship, VerificationLedger
-from models import db
-from datetime import datetime
 from functools import wraps
-import hashlib
+
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+from sqlalchemy import update
+from sqlalchemy.exc import SQLAlchemyError
+
+from models import Student, Verification, db, utcnow
 
 mentor_bp = Blueprint('mentor', __name__)
 
@@ -56,86 +57,69 @@ def view_verification(verification_id):
     
     return render_template('mentor/view_verification.html', verification=verification)
 
+def _decide(verification_id, status, rating=None, comments=''):
+    """Move a Pending verification to a final status.
+
+    The UPDATE is conditional on status = 'Pending' so a double submit or two
+    concurrent requests cannot decide twice. The ledger entry is appended by
+    the database trigger on verification (see db/schema.sql), in the same
+    transaction as this update.
+    """
+    result = db.session.execute(
+        update(Verification)
+        .where(Verification.verification_id == verification_id,
+               Verification.mentor_id == current_user.mentor_id,
+               Verification.status == 'Pending')
+        .values(status=status, rating=rating, comments=comments, verified_on=utcnow())
+    )
+    db.session.commit()
+    return result.rowcount == 1
+
+
+def _load_own_verification(verification_id):
+    verification = db.get_or_404(Verification, verification_id)
+    if verification.mentor_id != current_user.mentor_id:
+        abort(403)
+    return verification
+
+
 @mentor_bp.route('/verification/<int:verification_id>/approve', methods=['POST'])
 @login_required
 @mentor_required
 def approve_verification(verification_id):
-    verification = Verification.query.get_or_404(verification_id)
-    if verification.mentor_id != current_user.mentor_id:
-        flash('Access denied', 'danger')
-        return redirect(url_for('mentor.verifications'))
-    
+    _load_own_verification(verification_id)
     try:
-        rating = int(request.form.get('rating', 0))
-        comments = request.form.get('comments', '')
-        
-        verification.status = 'Approved'
-        verification.rating = rating
-        verification.comments = comments
-        verification.verified_on = datetime.utcnow()
-        
-        # Add to verification ledger with hash
-        add_to_ledger(verification.internship_id, current_user.mentor_id, 'APPROVE')
-        
-        db.session.commit()
-        flash('Internship verified successfully!', 'success')
-    except Exception as e:
+        rating = int(request.form.get('rating', ''))
+    except ValueError:
+        rating = None
+    if rating is None or not 1 <= rating <= 5:
+        flash('Please give a rating between 1 and 5.', 'danger')
+        return redirect(url_for('mentor.view_verification', verification_id=verification_id))
+
+    try:
+        if _decide(verification_id, 'Approved', rating, request.form.get('comments', '')):
+            flash('Internship verified successfully!', 'success')
+        else:
+            flash('This verification has already been decided.', 'warning')
+    except SQLAlchemyError:
         db.session.rollback()
-        flash(f'Error verifying internship: {str(e)}', 'danger')
-    
+        current_app.logger.exception('approve failed for verification %s', verification_id)
+        flash('Could not verify the internship. Please try again.', 'danger')
     return redirect(url_for('mentor.verifications'))
+
 
 @mentor_bp.route('/verification/<int:verification_id>/reject', methods=['POST'])
 @login_required
 @mentor_required
 def reject_verification(verification_id):
-    verification = Verification.query.get_or_404(verification_id)
-    if verification.mentor_id != current_user.mentor_id:
-        flash('Access denied', 'danger')
-        return redirect(url_for('mentor.verifications'))
-    
+    _load_own_verification(verification_id)
     try:
-        comments = request.form.get('comments', '')
-        
-        verification.status = 'Rejected'
-        verification.comments = comments
-        verification.verified_on = datetime.utcnow()
-        
-        # Add to verification ledger
-        add_to_ledger(verification.internship_id, current_user.mentor_id, 'REJECT')
-        
-        db.session.commit()
-        flash('Internship rejected', 'info')
-    except Exception as e:
+        if _decide(verification_id, 'Rejected', None, request.form.get('comments', '')):
+            flash('Internship rejected', 'info')
+        else:
+            flash('This verification has already been decided.', 'warning')
+    except SQLAlchemyError:
         db.session.rollback()
-        flash(f'Error rejecting internship: {str(e)}', 'danger')
-    
+        current_app.logger.exception('reject failed for verification %s', verification_id)
+        flash('Could not reject the internship. Please try again.', 'danger')
     return redirect(url_for('mentor.verifications'))
-
-def add_to_ledger(internship_id, mentor_id, action):
-    """Add entry to verification ledger with hash chaining"""
-    # Get previous hash
-    last_entry = VerificationLedger.query.filter_by(
-        internship_id=internship_id
-    ).order_by(VerificationLedger.timestamp.desc()).first()
-    
-    previous_hash = last_entry.hash_value if last_entry else None
-    timestamp = datetime.utcnow()
-    
-    # Create hash
-    hash_input = f"{internship_id}|{mentor_id}|{action}|{timestamp.isoformat()}"
-    if previous_hash:
-        hash_input = f"{previous_hash}|{hash_input}"
-    
-    hash_value = hashlib.sha256(hash_input.encode()).hexdigest()
-    
-    # Create ledger entry
-    ledger_entry = VerificationLedger(
-        internship_id=internship_id,
-        mentor_id=mentor_id,
-        action=action,
-        hash_value=hash_value,
-        previous_hash=previous_hash,
-        timestamp=timestamp
-    )
-    db.session.add(ledger_entry)

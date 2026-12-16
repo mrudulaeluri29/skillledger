@@ -1,9 +1,16 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, timezone
+
+from sqlalchemy.schema import FetchedValue
 
 db = SQLAlchemy()
+
+
+def utcnow():
+    """Naive UTC timestamp (columns are TIMESTAMP WITHOUT TIME ZONE)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 class Student(db.Model, UserMixin):
     __tablename__ = 'student'
@@ -162,16 +169,24 @@ class Certificate(db.Model):
     issuer = db.Column(db.String(150))
 
 class VerificationLedger(db.Model):
+    """Append-only hash chain. Rows are written only by the database.
+
+    The application never inserts here directly: the AFTER trigger on
+    ``verification`` appends an entry when a decision is made, and the
+    BEFORE INSERT trigger on this table assigns chain_seq, previous_hash,
+    timestamp and hash_value. See db/schema.sql.
+    """
     __tablename__ = 'verification_ledger'
     __table_args__ = {'schema': 'skillledger'}
-    
+
     ledger_id = db.Column(db.Integer, primary_key=True)
-    internship_id = db.Column(db.Integer, db.ForeignKey('skillledger.internship.internship_id', ondelete='CASCADE'), nullable=False)
+    chain_seq = db.Column(db.BigInteger, nullable=False, server_default=FetchedValue())
+    internship_id = db.Column(db.Integer, db.ForeignKey('skillledger.internship.internship_id', ondelete='RESTRICT'), nullable=False)
     mentor_id = db.Column(db.Integer, db.ForeignKey('skillledger.mentor.mentor_id', ondelete='RESTRICT'), nullable=False)
     action = db.Column(db.String(50), nullable=False)
-    hash_value = db.Column(db.String(64), nullable=False)
-    previous_hash = db.Column(db.String(64))
-    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    hash_value = db.Column(db.String(64), nullable=False, server_default=FetchedValue())
+    previous_hash = db.Column(db.String(64), server_default=FetchedValue())
+    timestamp = db.Column(db.DateTime, nullable=False, server_default=FetchedValue())
 
 class InternshipPosting(db.Model):
     __tablename__ = 'internship_posting'
@@ -197,7 +212,7 @@ class Application(db.Model):
     posting_id = db.Column(db.Integer, db.ForeignKey('skillledger.internship_posting.posting_id', ondelete='CASCADE'), nullable=False)
     student_id = db.Column(db.Integer, db.ForeignKey('skillledger.student.student_id', ondelete='CASCADE'), nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Applied')
-    applied_on = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    applied_on = db.Column(db.DateTime, nullable=False, default=utcnow)
 
 class Post(db.Model):
     __tablename__ = 'post'
@@ -208,7 +223,7 @@ class Post(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey('skillledger.student.student_id', ondelete='CASCADE'), nullable=False)
     content = db.Column(db.Text, nullable=False)
     visibility = db.Column(db.String(20), nullable=False, default='Public')
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     
     # Relationships
     comments = db.relationship('Comment', backref='post', lazy=True, cascade='all, delete-orphan')
@@ -222,7 +237,7 @@ class Comment(db.Model):
     post_id = db.Column(db.Integer, db.ForeignKey('skillledger.post.post_id', ondelete='CASCADE'), nullable=False)
     student_id = db.Column(db.Integer, db.ForeignKey('skillledger.student.student_id', ondelete='CASCADE'), nullable=False)
     text = db.Column(db.Text, nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     
     # Relationship
     student = db.relationship('Student', backref='comments', foreign_keys=[student_id])
@@ -233,4 +248,4 @@ class Like(db.Model):
     
     post_id = db.Column(db.Integer, db.ForeignKey('skillledger.post.post_id', ondelete='CASCADE'), primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('skillledger.student.student_id', ondelete='CASCADE'), primary_key=True)
-    liked_on = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    liked_on = db.Column(db.DateTime, nullable=False, default=utcnow)
