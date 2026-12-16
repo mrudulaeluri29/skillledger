@@ -61,7 +61,7 @@ def test_register_student_and_company(client, db, make):
     assert login(client, 'new@test.local', 'STUDENT', 'longenough').status_code == 302
     client.post('/logout')
     client.post('/register', data={'role': 'COMPANY', 'name': 'NewCo', 'email': 'co@test.local',
-                                   'password': 'longenough', 'industry': 'AI'})
+                                   'password': 'longenough', 'industry': 'Robotics'})
     assert make.one("SELECT verified_status FROM company WHERE email = 'co@test.local'") == 'Pending'
 
 
