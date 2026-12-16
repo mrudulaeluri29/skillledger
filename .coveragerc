@@ -1,0 +1,12 @@
+[run]
+branch = True
+source = .
+omit =
+    tests/*
+    scripts/generate_data.py
+    scripts/benchmark.py
+    scripts/__init__.py
+
+[report]
+show_missing = True
+skip_covered = False
