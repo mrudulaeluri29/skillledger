@@ -1,0 +1,23 @@
+
+$ python scripts/verify_chain.py --engine both
+[python] chain VALID: 5 entries checked in 0.002s
+[python] head: chain_seq=5 hash=06b663392c6fcb92e3ef78e2d2f32b820bb0a23f299ce62f27044d5658434a6f
+[sql] chain VALID: 5 entries checked in 0.002s
+[sql] head: chain_seq=5 hash=06b663392c6fcb92e3ef78e2d2f32b820bb0a23f299ce62f27044d5658434a6f
+
+$ psql -c "UPDATE skillledger.verification_ledger SET action = 'REJECT' WHERE chain_seq = 3"
+ERROR:  verification_ledger is append-only: UPDATE is not allowed
+
+$ # as a superuser, bypassing triggers:
+SET session_replication_role = replica;
+UPDATE skillledger.verification_ledger SET action = 'REJECT' WHERE chain_seq = 3;
+UPDATE 1
+
+$ python scripts/verify_chain.py --engine both --all
+[python] chain BROKEN: 5 entries checked in 0.001s
+[python] broken links found: 1
+[python]   ledger_id=3 chain_seq=3: stored hash does not match recomputed hash (entry fields altered)
+[sql] chain BROKEN: 5 entries checked in 0.002s
+[sql] broken links found: 1
+[sql]   ledger_id=3 chain_seq=3: stored hash does not match recomputed hash (entry fields altered)
+(exit status 1)
