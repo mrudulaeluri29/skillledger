@@ -233,6 +233,14 @@ FOR EACH ROW EXECUTE FUNCTION trg_verification_guard();
 CREATE OR REPLACE FUNCTION trg_sync_internship_from_verification()
 RETURNS TRIGGER AS $$
 BEGIN
+  IF TG_OP = 'DELETE' THEN
+    -- Only Pending verifications can be deleted (see trg_verification_guard);
+    -- the internship goes back to Draft so it can be edited and resubmitted.
+    UPDATE internship SET status = 'Draft', verified = FALSE
+     WHERE internship_id = OLD.internship_id;
+    RETURN NULL;
+  END IF;
+
   IF NEW.status = 'Approved' THEN
     UPDATE internship SET status = 'Verified', verified = TRUE
      WHERE internship_id = NEW.internship_id;
@@ -254,8 +262,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = skillledger, pg_temp;
 
-CREATE TRIGGER t_sync_verification_aiu
-AFTER INSERT OR UPDATE ON verification
+CREATE TRIGGER t_sync_verification_aiud
+AFTER INSERT OR UPDATE OR DELETE ON verification
 FOR EACH ROW EXECUTE FUNCTION trg_sync_internship_from_verification();
 
 -- ---------------------------------------------------------------------------
