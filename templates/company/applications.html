@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pager.html" import pager %}
 
 {% block title %}Applications{% endblock %}
 
@@ -67,24 +68,28 @@
                                 <ul class="dropdown-menu">
                                     <li>
                                         <form method="POST" action="{{ url_for('company.update_application_status', application_id=app.application_id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="status" value="UnderReview">
                                             <button type="submit" class="dropdown-item">Under Review</button>
                                         </form>
                                     </li>
                                     <li>
                                         <form method="POST" action="{{ url_for('company.update_application_status', application_id=app.application_id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="status" value="Interview">
                                             <button type="submit" class="dropdown-item">Interview</button>
                                         </form>
                                     </li>
                                     <li>
                                         <form method="POST" action="{{ url_for('company.update_application_status', application_id=app.application_id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="status" value="Offer">
                                             <button type="submit" class="dropdown-item">Offer</button>
                                         </form>
                                     </li>
                                     <li>
                                         <form method="POST" action="{{ url_for('company.update_application_status', application_id=app.application_id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="status" value="Rejected">
                                             <button type="submit" class="dropdown-item">Reject</button>
                                         </form>
@@ -106,4 +111,5 @@
         </a>
     {% endif %}
 </div>
+{{ pager(page, 'company.applications') }}
 {% endblock %}

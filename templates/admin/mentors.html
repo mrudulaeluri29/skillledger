@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pager.html" import pager %}
 
 {% block title %}Manage Mentors{% endblock %}
 
@@ -26,15 +27,15 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for mentor in mentors %}
+                    {% for mentor, student_count, verification_count in mentors %}
                     <tr>
                         <td>{{ mentor.mentor_id }}</td>
                         <td><strong>{{ mentor.name }}</strong></td>
                         <td>{{ mentor.email }}</td>
                         <td>{{ mentor.department }}</td>
                         <td>{{ mentor.designation or 'N/A' }}</td>
-                        <td>{{ mentor.students|length }}</td>
-                        <td>{{ mentor.verifications|length }}</td>
+                        <td>{{ student_count }}</td>
+                        <td>{{ verification_count }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -46,4 +47,5 @@
         </div>
     {% endif %}
 </div>
+{{ pager(page, 'admin.mentors') }}
 {% endblock %}

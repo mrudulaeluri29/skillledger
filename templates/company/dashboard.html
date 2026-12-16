@@ -85,7 +85,7 @@
                         <tr>
                             <td><strong>{{ posting.title }}</strong></td>
                             <td>{{ posting.location or 'Not specified' }}</td>
-                            <td>{{ posting.applications|length }}</td>
+                            <td>{{ application_counts.get(posting.posting_id, 0) }}</td>
                             <td>
                                 {% if posting.is_active %}
                                     <span class="badge bg-success">Active</span>

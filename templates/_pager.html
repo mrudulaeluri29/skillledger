@@ -1,0 +1,15 @@
+{% macro pager(page, endpoint) -%}
+{% if page.has_prev or page.has_next %}
+<nav aria-label="Pagination" class="my-3">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not page.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for(endpoint, page=page.number - 1, **kwargs) if page.has_prev else '#' }}">Previous</a>
+        </li>
+        <li class="page-item active"><span class="page-link">Page {{ page.number }}</span></li>
+        <li class="page-item {% if not page.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for(endpoint, page=page.number + 1, **kwargs) if page.has_next else '#' }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{%- endmacro %}

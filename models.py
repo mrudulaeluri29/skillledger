@@ -3,6 +3,7 @@ from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timezone
 
+from sqlalchemy.orm import configure_mappers as sa_configure_mappers
 from sqlalchemy.schema import FetchedValue
 
 db = SQLAlchemy()
@@ -249,3 +250,8 @@ class Like(db.Model):
     post_id = db.Column(db.Integer, db.ForeignKey('skillledger.post.post_id', ondelete='CASCADE'), primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('skillledger.student.student_id', ondelete='CASCADE'), primary_key=True)
     liked_on = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
+# Resolve backrefs now so queries.py can reference attributes such as
+# Internship.student when building statements.
+sa_configure_mappers()

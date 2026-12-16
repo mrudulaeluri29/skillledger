@@ -14,6 +14,7 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('admin.add_skill') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
                             <label for="skill_name" class="form-label">Skill Name <span class="text-danger">*</span></label>
                             <input type="text" name="skill_name" id="skill_name" class="form-control" 
@@ -62,12 +63,12 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {% for skill in skills %}
+                                    {% for skill, student_count in skills %}
                                     <tr>
                                         <td>{{ skill.skill_id }}</td>
                                         <td><strong>{{ skill.skill_name }}</strong></td>
                                         <td><span class="badge bg-info">{{ skill.category }}</span></td>
-                                        <td>{{ skill.student_skills|length }}</td>
+                                        <td>{{ student_count }}</td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>

@@ -18,6 +18,7 @@
                     </div>
                     
                     <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
                             <label for="content" class="form-label">Share your experience <span class="text-danger">*</span></label>
                             <textarea name="content" id="content" class="form-control" rows="8" 

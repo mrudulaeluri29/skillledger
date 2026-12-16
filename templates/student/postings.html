@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pager.html" import pager %}
 
 {% block title %}Browse Internship Postings{% endblock %}
 
@@ -82,6 +83,7 @@
                             {% endif %}
                         {% else %}
                             <form method="POST" action="{{ url_for('student.apply_posting', posting_id=posting.posting_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-primary w-100">
                                     <i class="bi bi-send"></i> Apply Now
                                 </button>
@@ -98,4 +100,5 @@
         </div>
     {% endif %}
 </div>
+{{ pager(page, 'student.view_postings') }}
 {% endblock %}

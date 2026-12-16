@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pager.html" import pager %}
 
 {% block title %}Manage Companies{% endblock %}
 
@@ -21,7 +22,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for company in companies %}
+                    {% for company, posting_count in companies %}
                     <tr>
                         <td>{{ company.company_id }}</td>
                         <td><strong>{{ company.name }}</strong></td>
@@ -36,17 +37,19 @@
                                 <span class="badge bg-danger">Rejected</span>
                             {% endif %}
                         </td>
-                        <td>{{ company.postings|length }}</td>
+                        <td>{{ posting_count }}</td>
                         <td>
                             {% if company.verified_status == 'Pending' %}
                             <div class="btn-group btn-group-sm">
                                 <form method="POST" action="{{ url_for('admin.verify_company', company_id=company.company_id) }}" style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="status" value="Verified">
                                     <button type="submit" class="btn btn-success">
                                         <i class="bi bi-check-circle"></i> Verify
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ url_for('admin.verify_company', company_id=company.company_id) }}" style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="status" value="Rejected">
                                     <button type="submit" class="btn btn-danger">
                                         <i class="bi bi-x-circle"></i> Reject
@@ -68,4 +71,5 @@
         </div>
     {% endif %}
 </div>
+{{ pager(page, 'admin.companies') }}
 {% endblock %}

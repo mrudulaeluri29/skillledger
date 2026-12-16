@@ -39,6 +39,7 @@
                                     </td>
                                     <td>
                                         <form method="POST" action="{{ url_for('student.remove_skill', skill_id=ss.skill_id) }}" style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remove this skill?')">
                                                 <i class="bi bi-trash"></i> Remove
                                             </button>
@@ -65,6 +66,7 @@
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ url_for('student.add_skill') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label for="skill_id" class="form-label">Select Skill <span class="text-danger">*</span></label>
                         <select class="form-select" id="skill_id" name="skill_id" required>

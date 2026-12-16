@@ -1,61 +1,57 @@
-from functools import wraps
-
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 
-from models import Student, Verification, db, utcnow
+import queries
+from models import Verification, db, utcnow
+from routes.utils import get_page, role_required
 
 mentor_bp = Blueprint('mentor', __name__)
+mentor_required = role_required('mentor')
 
-def mentor_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if not hasattr(current_user, 'mentor_id'):
-            flash('Access denied. Mentors only.', 'danger')
-            return redirect(url_for('auth.index'))
-        return f(*args, **kwargs)
-    return decorated_function
 
 @mentor_bp.route('/dashboard')
 @login_required
 @mentor_required
 def dashboard():
-    students = Student.query.filter_by(mentor_id=current_user.mentor_id).all()
-    pending_verifications = Verification.query.filter_by(
-        mentor_id=current_user.mentor_id,
-        status='Pending'
-    ).count()
-    
-    return render_template('mentor/dashboard.html', 
-                         students=students,
-                         pending_verifications=pending_verifications)
+    students = db.session.scalars(queries.mentor_students(current_user.mentor_id)).all()
+    pending_verifications = db.session.scalar(queries.mentor_pending_count(current_user.mentor_id))
+    return render_template('mentor/dashboard.html',
+                           students=students,
+                           pending_verifications=pending_verifications)
+
 
 @mentor_bp.route('/students')
 @login_required
 @mentor_required
 def students():
-    students = Student.query.filter_by(mentor_id=current_user.mentor_id).all()
+    students = db.session.scalars(queries.mentor_students(current_user.mentor_id)).all()
     return render_template('mentor/students.html', students=students)
+
 
 @mentor_bp.route('/verifications')
 @login_required
 @mentor_required
 def verifications():
-    verifications = Verification.query.filter_by(mentor_id=current_user.mentor_id).all()
-    return render_template('mentor/verifications.html', verifications=verifications)
+    page = get_page()
+    status = request.args.get('status')
+    if status not in ('Pending', 'Approved', 'Rejected'):
+        status = None
+    stmt = queries.mentor_verifications(current_user.mentor_id, status=status,
+                                        limit=page.fetch, offset=page.offset)
+    verifications = page.trim(db.session.scalars(stmt).unique())
+    return render_template('mentor/verifications.html', verifications=verifications,
+                           page=page, status=status)
+
 
 @mentor_bp.route('/verification/<int:verification_id>')
 @login_required
 @mentor_required
 def view_verification(verification_id):
-    verification = Verification.query.get_or_404(verification_id)
-    if verification.mentor_id != current_user.mentor_id:
-        flash('Access denied', 'danger')
-        return redirect(url_for('mentor.verifications'))
-    
+    verification = _load_own_verification(verification_id)
     return render_template('mentor/view_verification.html', verification=verification)
+
 
 def _decide(verification_id, status, rating=None, comments=''):
     """Move a Pending verification to a final status.

@@ -11,6 +11,7 @@
             </div>
             <div class="card-body">
                 <form method="POST" id="registerForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label for="role" class="form-label">Register As</label>
                         <select class="form-select" id="role" name="role" required onchange="toggleFields()">

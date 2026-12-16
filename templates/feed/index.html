@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pager.html" import pager %}
 
 {% block title %}Feed{% endblock %}
 
@@ -15,7 +16,7 @@
         </div>
         
         {% if posts %}
-            {% for post in posts %}
+            {% for post, like_count, comment_count in posts %}
             <div class="card mb-3">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
@@ -33,10 +34,10 @@
                     <div class="d-flex justify-content-between align-items-center mt-3">
                         <div>
                             <span class="text-muted">
-                                <i class="bi bi-hand-thumbs-up"></i> {{ post.likes|length }} likes
+                                <i class="bi bi-hand-thumbs-up"></i> {{ like_count }} likes
                             </span>
                             <span class="text-muted ms-3">
-                                <i class="bi bi-chat"></i> {{ post.comments|length }} comments
+                                <i class="bi bi-chat"></i> {{ comment_count }} comments
                             </span>
                         </div>
                         <a href="{{ url_for('feed.view_post', post_id=post.post_id) }}" class="btn btn-sm btn-outline-primary">
@@ -57,4 +58,5 @@
         {% endif %}
     </div>
 </div>
+{{ pager(page, 'feed.index') }}
 {% endblock %}

@@ -1,6 +1,10 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash
-from flask_login import login_user, logout_user, login_required, current_user
-from models import Student, Mentor, Administrator, Company, db
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+from models import Administrator, Company, Mentor, Student, db
+from routes.utils import is_safe_redirect
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -23,8 +27,8 @@ def login():
         return redirect(url_for('auth.index'))
     
     if request.method == 'POST':
-        email = request.form.get('email')
-        password = request.form.get('password')
+        email = (request.form.get('email') or '').strip()
+        password = request.form.get('password') or ''
         role = request.form.get('role')
         
         user = None
@@ -40,7 +44,7 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             next_page = request.args.get('next')
-            if next_page:
+            if is_safe_redirect(next_page):
                 return redirect(next_page)
             
             if role == 'STUDENT':
@@ -51,9 +55,9 @@ def login():
                 return redirect(url_for('admin.dashboard'))
             elif role == 'COMPANY':
                 return redirect(url_for('company.dashboard'))
-        else:
-            flash('Invalid email or password', 'danger')
-    
+        flash('Invalid email or password', 'danger')
+        return render_template('login.html'), 401
+
     return render_template('login.html')
 
 @auth_bp.route('/register', methods=['GET', 'POST'])
@@ -63,10 +67,13 @@ def register():
     
     if request.method == 'POST':
         role = request.form.get('role')
-        email = request.form.get('email')
+        email = (request.form.get('email') or '').strip()
         name = request.form.get('name')
-        password = request.form.get('password')
-        
+        password = request.form.get('password') or ''
+        if len(password) < 8:
+            flash('Password must be at least 8 characters.', 'danger')
+            return render_template('register.html'), 400
+
         # Check if email already exists
         existing_user = (Student.query.filter_by(email=email).first() or
                         Mentor.query.filter_by(email=email).first() or
@@ -103,15 +110,26 @@ def register():
             db.session.commit()
             flash('Registration successful! Please login.', 'success')
             return redirect(url_for('auth.login'))
-        except Exception as e:
+        except IntegrityError:
             db.session.rollback()
-            flash(f'Registration failed: {str(e)}', 'danger')
+            flash('That email or company name is already registered.', 'danger')
+        except (ValueError, TypeError, SQLAlchemyError):
+            db.session.rollback()
+            current_app.logger.exception('registration failed')
+            flash('Registration failed. Check the form and try again.', 'danger')
     
     return render_template('register.html')
 
-@auth_bp.route('/logout')
+@auth_bp.route('/logout', methods=['POST'])
 @login_required
 def logout():
     logout_user()
     flash('You have been logged out', 'info')
     return redirect(url_for('auth.index'))
+
+
+@auth_bp.route('/healthz')
+def healthz():
+    """Liveness/readiness probe: the app is up and the database answers."""
+    db.session.execute(text('SELECT 1'))
+    return {'status': 'ok'}

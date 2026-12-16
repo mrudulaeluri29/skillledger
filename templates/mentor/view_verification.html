@@ -49,6 +49,7 @@
                     <hr>
                     <h6>Approve Verification:</h6>
                     <form method="POST" action="{{ url_for('mentor.approve_verification', verification_id=verification.verification_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
                             <label for="rating" class="form-label">Rating (1-5)</label>
                             <input type="number" name="rating" id="rating" class="form-control" min="1" max="5" required>
@@ -68,6 +69,7 @@
                     <hr>
                     <h6>Reject Verification:</h6>
                     <form method="POST" action="{{ url_for('mentor.reject_verification', verification_id=verification.verification_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
                             <label for="reject_comments" class="form-label">Reason for Rejection</label>
                             <textarea name="comments" id="reject_comments" class="form-control" rows="3" required></textarea>

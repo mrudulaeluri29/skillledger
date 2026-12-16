@@ -1,11 +1,13 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
 
 from config import Config
 
 login_manager = LoginManager()
+csrf = CSRFProtect()
 
 
 def create_app(overrides=None):
@@ -19,6 +21,7 @@ def create_app(overrides=None):
 
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
+    csrf.init_app(app)
 
     from models import Student, Mentor, Administrator, Company
 
@@ -50,6 +53,19 @@ def create_app(overrides=None):
     app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(company_bp, url_prefix='/company')
     app.register_blueprint(feed_bp, url_prefix='/feed')
+
+    @app.errorhandler(403)
+    def forbidden(_e):
+        return render_template('errors/403.html'), 403
+
+    @app.errorhandler(404)
+    def not_found(_e):
+        return render_template('errors/404.html'), 404
+
+    @app.errorhandler(500)
+    def server_error(_e):
+        db.session.rollback()
+        return render_template('errors/500.html'), 500
 
     return app
 

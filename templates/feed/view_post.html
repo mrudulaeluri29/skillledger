@@ -46,7 +46,8 @@
                         </div>
                         {% if current_user.student_id is defined %}
                         <form method="POST" action="{{ url_for('feed.like_post', post_id=post.post_id) }}" style="display: inline;">
-                            {% set user_liked = post.likes|selectattr('student_id', 'equalto', current_user.student_id)|list|length > 0 %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            
                             <button type="submit" class="btn btn-sm btn-{{ 'primary' if user_liked else 'outline-primary' }}">
                                 <i class="bi bi-hand-thumbs-up{{ '-fill' if user_liked else '' }}"></i>
                                 {{ 'Unlike' if user_liked else 'Like' }}
@@ -65,6 +66,7 @@
                 <div class="card-body">
                     {% if current_user.student_id is defined %}
                     <form method="POST" action="{{ url_for('feed.add_comment', post_id=post.post_id) }}" class="mb-4">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
                             <textarea name="text" class="form-control" rows="3" placeholder="Write a comment..." required></textarea>
                         </div>
