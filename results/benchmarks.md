@@ -11,4 +11,4 @@
 | Admin analytics: internships per department | 31.02 | 37.29 | 31.63 | 35.80 | 1.0x |
 | Admin analytics: verifications per mentor | 26.24 | 29.40 | 26.70 | 33.12 | 1.0x |
 
-100 timed runs per query after 5 warm-up runs; wall time through SQLAlchemy including eager-load queries and row materialization. PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 4 CPUs, database size 143 MB, commit 15da8b5, 2026-12-16T19:09:08+00:00.
+100 timed runs per query after 5 warm-up runs; wall time through SQLAlchemy including eager-load queries and row materialization. PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), 4 CPUs, database size 143 MB, commit e76458b, 2026-12-16T19:09:08+00:00.
